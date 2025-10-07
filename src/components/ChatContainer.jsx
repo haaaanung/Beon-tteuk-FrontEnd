@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
 
 export default function ChatContainer() {
   const [uploadedFiles, setUploadedFiles] = useState([]); // array of File
@@ -184,7 +185,12 @@ export default function ChatContainer() {
                 {m.role === "user" ? "👤" : "🤖"}
               </div>
               <div className="message-content">
-                {m.text}
+                {m.role === "ai" ? (
+                  <ReactMarkdown>{m.text}</ReactMarkdown>
+                ) : (
+                  // 사용자 메시지 또는 마크다운이 필요 없는 경우
+                  m.text
+                )}
                 {m.files && m.files.length > 0 && (
                   <div className="file-list">
                     {m.files.map((f, i) => (

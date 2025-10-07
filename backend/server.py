@@ -1,5 +1,5 @@
 # backend/server.py
-from flask_cors import cross_origin
+from flask_cors import CORS
 import sys
 sys.path.append("../../Beon-tteuk-AI")
 from flask import Flask, request, jsonify
@@ -8,12 +8,12 @@ from werkzeug.utils import secure_filename
 import os
 
 app = Flask(__name__)
+CORS(app, resources={r"/api/*": {"origins": "http://localhost:3000"}})
 app.config["UPLOAD_FOLDER"] = "./uploads"
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     
 @app.route("/api/process", methods=["POST","OPTIONS"])
-@cross_origin()
 def process_input():
     if request.method == "OPTIONS":
         # 브라우저 preflight 요청에 대한 응답
