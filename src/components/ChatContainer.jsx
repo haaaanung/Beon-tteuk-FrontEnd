@@ -65,7 +65,7 @@ export default function ChatContainer() {
     setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     const text = inputValue.trim();
     if (!text && uploadedFiles.length === 0) return;
 
@@ -76,13 +76,28 @@ export default function ChatContainer() {
     setInputValue("");
     setUploadedFiles([]);
 
-    // fake AI response (placeholder for real API call)
-    setTimeout(() => {
-      const replyText = `${
-        text ? `"${text}"에 대한 답변입니다.` : ""
-      } 벼락치기 AI가 여러분의 학습을 도와드립니다! 자세한 질문을 해주세요.`;
-      setMessages((prev) => [...prev, { role: "ai", text: replyText }]);
-    }, 900);
+    // FormData 준비
+    const formData = new FormData();
+    if (text) formData.append("text", text);
+    uploadedFiles.forEach((file) => formData.append("files", file));
+
+    try {
+      const res = await fetch("http://localhost:5000/api/process", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+
+      const aiMsg = { role: "ai", text: data.result };
+      setMessages((prev) => [...prev, aiMsg]);
+    } catch (err) {
+      console.error(err);
+      const aiMsg = {
+        role: "ai",
+        text: "서버와 통신 중 오류가 발생했습니다.",
+      };
+      setMessages((prev) => [...prev, aiMsg]);
+    }
   };
 
   const onKeyPress = (e) => {
